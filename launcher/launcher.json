@@ -1,0 +1,14 @@
+{
+  "manifest": 1,
+  "version": "0.3.1",
+  "main": "index.html",
+  "name": { "en": "Iris" },
+  "description": { "en": "A glass home screen: a full-screen shelf, an app dock and what's on in Plex." },
+  "requires": { "webos": 10 },
+  "settings": [
+    { "key": "service", "type": "text", "label": "Plex service address", "help": "Where the Plex service for Iris runs on your network. Not a password or token.", "placeholder": "http://192.168.1.20:8099", "default": "" },
+    { "key": "sounds", "type": "toggle", "label": "Focus sounds", "default": true },
+    { "key": "glass", "type": "select", "label": "Glass", "help": "Choose Simple if moving around feels slow.", "options": [ { "value": "full", "label": "Refracting" }, { "value": "blur", "label": "Frosted" }, { "value": "simple", "label": "Simple" } ], "default": "full" },
+    { "key": "autoplay", "type": "toggle", "label": "Change the shelf by itself", "default": true }
+  ]
+}

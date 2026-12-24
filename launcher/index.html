@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Iris</title>
+<link rel="stylesheet" href="iris.css">
+</head>
+<body>
+<svg id="lenses" width="0" height="0" aria-hidden="true"></svg>
+<div id="stage">
+  <div id="scene"><div class="bg"></div><div class="bg"></div><canvas id="soft" width="64" height="36"></canvas><div id="shade"></div></div>
+  <section id="shelf"><div id="info"></div></section>
+  <div id="dots" aria-hidden="true"></div>
+  <main id="page"></main>
+  <div id="clock" class="glass"><span id="weather"></span><span id="time"></span></div>
+  <div id="menu" class="glass" role="menu"></div>
+  <div id="toast" class="glass" role="status"></div>
+  <div id="night"></div>
+</div>
+<script src="glass.js"></script>
+<script src="sound.js"></script>
+<script src="iris.js"></script>
+</body>
+</html>
