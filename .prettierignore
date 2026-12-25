@@ -1,0 +1,6 @@
+dist/
+dev/icons/
+package-lock.json
+*.md
+*.yaml
+launcher/

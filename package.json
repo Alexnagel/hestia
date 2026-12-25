@@ -7,14 +7,18 @@
     "node": ">=24"
   },
   "scripts": {
-    "check": "tsc && tsc -p tsconfig.node.json",
-    "dev": "node dev/serve.mjs",
-    "package": "scripts/package.sh",
-    "test": "node scripts/test.mjs"
+    "check": "tsc && tsc -p tsconfig.node.json && prettier --check .",
+    "format": "prettier --write .",
+    "dev": "node dev/serve.ts",
+    "package": "node scripts/package.ts",
+    "test": "node scripts/test.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
     "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
     "typescript": "7.1.2"
-  }
+  },
+  "type": "module"
 }

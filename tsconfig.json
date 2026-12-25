@@ -1,14 +1,17 @@
 {
-  // The code that runs in the TV's browser. Plain JavaScript, checked but never compiled.
+  // The code that runs in the browser: the launcher, and the preview's stand-ins and checks.
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
-    "noEmit": true,
     "strict": true,
-    "noImplicitAny": false,
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
     "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "lib": ["es2022", "dom", "dom.iterable"],
     "types": []
   },
-  "include": ["launcher/*.js", "types/*.d.ts", "dev/*.js"]
+  "include": ["src", "dev/browser"]
 }
