@@ -2,6 +2,7 @@
   "name": "iris",
   "private": true,
   "description": "An Apple TV-style home screen for LG webOS TVs running Glasshouse",
+  "license": "MIT",
   "repository": "github:Alexnagel/iris",
   "engines": {
     "node": ">=24"
