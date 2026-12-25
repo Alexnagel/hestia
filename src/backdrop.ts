@@ -5,7 +5,7 @@ import { DEFAULT_GLOW } from './colours';
 /** A tiny copy of the backdrop, stretched over the screen by CSS as a blurred version. */
 const SOFT_WIDTH = 64;
 const SOFT_HEIGHT = 36;
-/** A little longer than the fade between two backdrops in iris.css. */
+/** A little longer than the fade between two backdrops in hestia.css. */
 const FADE_MS = 900;
 
 const softCanvas = byId<HTMLCanvasElement>('soft');

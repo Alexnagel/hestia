@@ -15,7 +15,7 @@ const root = new URL('../', import.meta.url);
 
 /** Built again for every request, so a reload shows the latest code. */
 const SCRIPTS: Record<string, string> = {
-  '/iris.js': 'src/main.ts',
+  '/hestia.js': 'src/main.ts',
   '/kit.js': 'dev/browser/kit-mock.ts',
   '/check.js': 'dev/browser/check.ts',
   '/states.js': 'dev/browser/states.ts',

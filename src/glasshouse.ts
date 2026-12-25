@@ -1,4 +1,4 @@
-/** Glasshouse adds this object to the page before Iris starts. */
+/** Glasshouse adds this object to the page before Hestia starts. */
 export const glasshouse = window.Glasshouse;
 
 /** Plex's app id on LG TVs. */
