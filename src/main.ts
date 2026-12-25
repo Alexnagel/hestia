@@ -4,7 +4,7 @@ import { updateClock, updateWeather } from './clock';
 import { fitStageToWindow, stage } from './dom';
 import { glasshouse } from './glasshouse';
 import { setGlassStyle } from './glass';
-import { stopDimming, wakeScreen } from './idle';
+import { brightenWhileOff, stopDimming, wakeScreen } from './idle';
 import { cancelMoving } from './moving';
 import { goHome } from './navigation';
 import { forgetPressedKeys, listenToRemote } from './remote';
@@ -13,9 +13,11 @@ import { scheduleAutoplay, stopAutoplay } from './shelf';
 import { enableSound, isSoundOpen, releaseSound } from './sound';
 import { currentColumn, currentRow, focusedId, state } from './state';
 import { loadTitles, refreshTitlesIfOld } from './titles';
-import type { StoredValues } from './types';
+import type { Heartbeat, StoredValues } from './types';
 
 const REFRESH_MS = 5 * 60_000;
+/** Heartbeats come every 5 seconds. A gap this long means that the TV was asleep. */
+const ASLEEP_AFTER_MS = 30_000;
 const PIXEL_SHIFT_MS = 2 * 60_000;
 /** The stage moves around by one pixel, so that still parts wear the OLED panel less. */
 const PIXEL_SHIFTS = ['0px 0px', '1px 0px', '1px 1px', '0px 1px'];
@@ -57,6 +59,24 @@ function resume(): void {
   else void loadTitles();
 }
 
+let screenWasOff = false;
+let lastHeartbeat = Date.now();
+
+/** Standby does not count as covered, so waking from it is noticed here. */
+function onHeartbeat({ screenOff }: Heartbeat): void {
+  const slept = Date.now() - lastHeartbeat > ASLEEP_AFTER_MS;
+  const woke = !screenOff && (screenWasOff || slept);
+  lastHeartbeat = Date.now();
+  screenWasOff = screenOff;
+
+  if (state.covered) return;
+  if (screenOff) brightenWhileOff();
+  else if (woke) {
+    updateClock();
+    resume();
+  }
+}
+
 function refresh(): void {
   if (state.covered) return;
   updateWeather();
@@ -78,6 +98,7 @@ function start(): void {
   listenToRemote();
 
   glasshouse.onCovered(onCovered);
+  glasshouse.onBeat(onHeartbeat);
   glasshouse.onHome(goHome);
   glasshouse.onChanged(loadApps);
   glasshouse.storage.onChange(() => {
