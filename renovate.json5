@@ -1,0 +1,24 @@
+// Run by the Renovate in the eshu repository's cluster.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    // Pin all GitHub Actions to commit SHA digests (with version comment)
+    'helpers:pinGitHubActionDigests',
+    // semVersie reads the title: chore: never makes a release, so an update only
+    // reaches the TV with the next fix: or feat:
+    ':semanticCommits',
+    ':semanticCommitTypeAll(chore)',
+  ],
+  timezone: 'Europe/Amsterdam',
+  schedule: ['every weekend'],
+  labels: ['dependencies'],
+  // Everything except majors merges itself once the checks pass, as in eshu.
+  automerge: true,
+  platformAutomerge: false,
+  packageRules: [
+    { matchUpdateTypes: ['major'], automerge: false },
+    // The types have to describe the Node version that is used, which is 24.
+    { matchPackageNames: ['@types/node'], allowedVersions: '<25' },
+  ],
+}
