@@ -5,8 +5,14 @@ import { readFile } from 'node:fs/promises';
 
 const REPOSITORY = 'https://github.com/Alexnagel/iris';
 
+/**
+ * Glasshouse's own catalogue has another launcher called Iris, and it hides any other with
+ * the same id. Keep this id: a TV stores the launcher's settings and app order under it.
+ */
+const ID = 'iris-glass';
+const NAME = { en: 'Iris Glass' };
+
 interface Manifest {
-  name: Record<string, string>;
   description: Record<string, string>;
   requires: { webos: number };
 }
@@ -16,8 +22,8 @@ export async function describeRelease(version: string, zip: URL, manifest: Manif
   const contents = await readFile(zip);
   const entry = {
     kind: 'launcher',
-    id: 'iris',
-    name: manifest.name,
+    id: ID,
+    name: NAME,
     description: manifest.description,
     author: 'Alexnagel',
     license: 'MIT', // Glasshouse skips entries without a licence

@@ -45,7 +45,7 @@ Arrows move, Enter opens, hold Enter for options, Esc is Back. `/control?mode=ok
 
 ## Put it on the TV
 ### With updates
-Every release also publishes a `catalog.json`. Give Glasshouse its address once, and Iris appears under Home > Community, with an Update button for each new version.
+Every release also publishes a `catalog.json`. Give Glasshouse its address once, and Iris appears under Home > Community as **Iris Glass**, with an Update button for each new version. The Iris listed there is a different launcher, by someone else.
 
 1. On the TV, add this to `/var/lib/tvweb/config.json` and restart Glasshouse:
 
@@ -53,7 +53,7 @@ Every release also publishes a `catalog.json`. Give Glasshouse its address once,
    "community": { "catalogs": ["https://github.com/Alexnagel/iris/releases/latest/download/catalog.json"] }
    ```
 
-2. Install Iris under Home > Community, and choose it.
+2. Install Iris Glass under Home > Community, and choose it.
 3. Set your service's URL in the launcher's settings. Updates keep the settings.
 
 ### From a file
