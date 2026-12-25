@@ -24,3 +24,10 @@ function dimScreen(): void {
 export function stopDimming(): void {
   clearTimeout(dimTimer);
 }
+
+/** While the TV is off: undims the picture, so that it is bright as soon as the TV wakes. */
+export function brightenWhileOff(): void {
+  stage.classList.remove('idle');
+  stopDimming();
+  stopAutoplay();
+}

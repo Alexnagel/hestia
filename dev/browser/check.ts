@@ -38,8 +38,33 @@ window.runChecks = async () => {
   await checkOptions();
   await checkPlaying();
   await checkFastRepeat();
+  checkStandby();
   return results;
 };
+
+function checkStandby(): void {
+  const { classList } = find('#stage');
+  const isDim = () => classList.contains('idle');
+  const realNow = Date.now;
+
+  kit.beat(false);
+  classList.add('idle');
+  kit.beat(false);
+  check('stays dim while the TV is on', isDim());
+  kit.beat(true);
+  check('is bright again while the TV is off', !isDim());
+
+  classList.add('idle');
+  kit.beat(false);
+  check('is bright after standby', !isDim());
+
+  classList.add('idle');
+  Date.now = () => realNow() + 60_000;
+  kit.beat(false);
+  Date.now = realNow;
+  check('is bright after the TV slept without saying so', !isDim());
+  kit.beat(false);
+}
 
 async function checkDockAndShelf(): Promise<void> {
   kit.home();

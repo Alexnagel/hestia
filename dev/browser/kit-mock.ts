@@ -1,12 +1,12 @@
 // Stands in for the script Glasshouse adds on the TV.
-import type { GlassStyle, Glasshouse, StoredValues } from '../../src/types';
+import type { GlassStyle, Glasshouse, Heartbeat, StoredValues } from '../../src/types';
 
 type LogEntry = ['open', kind: string, id: string, soundOpen: boolean] | ['set', key: string, value: string];
 
 declare global {
   interface Window {
     /** Does what the TV would do, and shows what Hestia stored. */
-    kit: { cover(covered: boolean): void; home(): void; store: StoredValues };
+    kit: { cover(covered: boolean): void; beat(screenOff: boolean): void; home(): void; store: StoredValues };
     kitLog: LogEntry[];
   }
 }
@@ -43,11 +43,13 @@ const store: StoredValues = {
   autoplay: options.get('autoplay') !== '0',
 };
 const coveredListeners: ((covered: boolean) => void)[] = [];
+const beatListeners: ((heartbeat: Heartbeat) => void)[] = [];
 const homeListeners: (() => void)[] = [];
 
 window.kitLog = [];
 window.kit = {
   cover: (covered) => coveredListeners.forEach((listener) => listener(covered)),
+  beat: (screenOff) => beatListeners.forEach((listener) => listener({ screenOff })),
   home: () => homeListeners.forEach((listener) => listener()),
   store,
 };
@@ -80,6 +82,7 @@ const glasshouse: Glasshouse = {
     onChange() {},
   },
   onCovered: (listener) => void coveredListeners.push(listener),
+  onBeat: (listener) => void beatListeners.push(listener),
   onHome: (listener) => void homeListeners.push(listener),
   onChanged() {},
   onWheel() {},

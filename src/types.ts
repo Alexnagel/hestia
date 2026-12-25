@@ -33,6 +33,12 @@ export interface StoredValues {
 
 export type GlassStyle = 'full' | 'blur' | 'simple';
 
+/** What Glasshouse reports every 5 seconds. */
+export interface Heartbeat {
+  /** The TV is in standby, or only its screen is off. */
+  screenOff: boolean;
+}
+
 export interface Glasshouse {
   version: number;
   catalogue(callback: (error: Error | null, catalogue: { apps: App[]; inputs: Input[] }) => void): void;
@@ -49,6 +55,7 @@ export interface Glasshouse {
   onHome(callback: () => void): void;
   /** Apps or inputs were added or removed. */
   onChanged(callback: () => void): void;
+  onBeat(callback: (heartbeat: Heartbeat) => void): void;
   onWheel?(callback: (step: number, direction: 'vertical' | 'horizontal') => void): void;
 }
 
