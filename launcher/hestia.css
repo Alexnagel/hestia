@@ -19,7 +19,9 @@ body { font: 500 26px/1.35 Inter, sans-serif; color: #fff }
 .glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
   background: linear-gradient(135deg, rgba(255,255,255,.75), rgba(255,255,255,.12) 28%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.5));
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
-.g-simple .glass { background: rgba(74,80,94,.82) }
+/* Dark enough for white text, even over white artwork. The dock has no text on its glass, so it stays clear. */
+#clock, #menu, #toast { background: rgba(18,20,26,.58) }
+.g-simple .glass { background: rgba(74,80,94,.82) !important }
 
 #shelf { position: absolute; left: var(--side); top: 0; width: 1000px; height: 678px; display: flex; align-items: flex-end; transition: transform .5s var(--ease), opacity .3s }
 #info { transition: opacity .3s }
@@ -90,7 +92,7 @@ body { font: 500 26px/1.35 Inter, sans-serif; color: #fff }
 @keyframes wobble { from { transform: rotate(-.9deg) } to { transform: rotate(.9deg) } }
 
 #clock { position: absolute; right: 60px; top: 42px; height: 68px; padding: 0 30px; border-radius: 34px; line-height: 68px; font-weight: 700; font-size: 28px; transition: opacity .3s, transform .4s var(--ease) }
-#weather:not(:empty) { margin-right: 20px; opacity: .8 }
+#weather:not(:empty) { margin-right: 20px; opacity: .9 }
 .below #clock { opacity: 0; transform: translateY(-40px) }
 #menu { position: absolute; width: 400px; padding: 14px; border-radius: 38px; opacity: 0; transform: scale(.7); transition: opacity .18s, transform .34s var(--spring); pointer-events: none; z-index: 8 }
 #menu.open { opacity: 1; transform: none; pointer-events: auto }
