@@ -33,11 +33,21 @@ To go back, choose Glasshouse Home under Home > Launchers.
 
 ## Checks and versions
     npm ci
-    npm run check                      # TypeScript over the plain JavaScript, and equal version numbers
-    npm version patch|minor|major      # checks, updates every version number, commits and tags
-    git push --follow-tags             # GitHub then publishes a release with iris.zip
+    npm run check      # TypeScript over the plain JavaScript
+    npm test           # the browser checks
 
-TypeScript only checks the code; the TV runs the same files as in `launcher/`. The version follows [semantic versioning](https://semver.org): patch for fixes, minor for new features, and major when it needs a newer Glasshouse or a changed Plex service.
+TypeScript only checks the code; the TV runs the same files as in `launcher/`.
+
+[semVersie](https://github.com/RonaldPhilipsen/semVersie) works out the version from the pull request's title. Merging to `main` then tags it and publishes a release with `iris.zip`:
+
+| Title starts with | Version |
+| --- | --- |
+| `fix:`, `perf:`, `refactor:` | patch |
+| `feat:` | minor |
+| any type with `!`, such as `feat!:` | major: needs a newer Glasshouse or a changed Plex service |
+| `docs:`, `style:`, `test:`, `chore:`, `build:`, `ci:` | no release |
+
+The version is only kept in the tag. The files in `launcher/` say `0.0.0`, and `npm run package` fills in the latest tag.
 
 ## Notes
 - Sounds are generated in `launcher/sound.js`. The audio output closes after 8 seconds of silence and before any app opens, so it can't hold a decoder that live TV needs.
