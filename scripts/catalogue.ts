@@ -9,8 +9,8 @@ const REPOSITORY = 'https://github.com/Alexnagel/iris';
  * Glasshouse's own catalogue has another launcher called Iris, and it hides any other with
  * the same id. Keep this id: a TV stores the launcher's settings and app order under it.
  */
-const ID = 'iris-glass';
-const NAME = { en: 'Iris Glass' };
+const ID = 'hestia';
+const NAME = { en: 'Hestia' };
 
 interface Manifest {
   description: Record<string, string>;
