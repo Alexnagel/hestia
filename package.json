@@ -12,10 +12,12 @@
     "dev": "node dev/serve.mjs",
     "package": "scripts/package.sh",
     "preversion": "npm run check",
+    "test": "node scripts/test.mjs",
     "version": "node scripts/version.mjs && git add launcher"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "playwright-core": "1.66.1",
     "typescript": "7.1.2"
   }
 }

@@ -1,6 +1,6 @@
 {
   // The preview server and scripts, which run in Node.
   "extends": "./tsconfig.json",
-  "compilerOptions": { "module": "nodenext", "lib": ["es2024"], "types": ["node"] },
+  "compilerOptions": { "module": "nodenext", "lib": ["es2024"], "types": ["node"], "skipLibCheck": true },
   "include": ["dev/*.mjs", "scripts/*.mjs"]
 }

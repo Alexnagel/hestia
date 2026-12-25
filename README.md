@@ -22,7 +22,7 @@ It has to allow the origin `http://localhost:8080`, where Glasshouse serves laun
 The preview runs the real service against a pretend Plex, so it needs eshu next to this folder, or its path in `ESHU`.
 
 Arrows move, Enter opens, hold Enter for options, Esc is Back. `/control?mode=ok|empty|idle|norecent|down|revoked` changes what Plex does.
-For the tests, load `/check.js` and `/states.js` in the page, then run `await runChecks()` and `await runStates()`.
+`npm test` runs the checks in `dev/check.js` and `dev/states.js` in an installed Chrome. To run them by hand, load those files in the page, then run `await runChecks()` and `await runStates()`.
 
 ## Put it on the TV
 1. Optional: put your service's URL in `.service-address` (not committed) to build it in. Otherwise set it in the launcher's settings afterwards.
@@ -35,7 +35,7 @@ To go back, choose Glasshouse Home under Home > Launchers.
     npm ci
     npm run check                      # TypeScript over the plain JavaScript, and equal version numbers
     npm version patch|minor|major      # checks, updates every version number, commits and tags
-    git push --follow-tags
+    git push --follow-tags             # GitHub then publishes a release with iris.zip
 
 TypeScript only checks the code; the TV runs the same files as in `launcher/`. The version follows [semantic versioning](https://semver.org): patch for fixes, minor for new features, and major when it needs a newer Glasshouse or a changed Plex service.
 

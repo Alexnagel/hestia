@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to release, such as v0.3.1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install
+        run: npm ci
+
+      - name: Check types and versions
+        run: npm run check
+
+      - name: Check that the tag matches the version
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+
+      - name: Build the package
+        run: npm run package
+
+      - name: Publish the release
+        run: gh release create "$TAG" dist/iris.zip --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
