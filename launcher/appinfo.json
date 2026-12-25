@@ -1,1 +1,1 @@
-{ "id": "io.github.alexnagel.iris", "version": "0.3.1", "type": "web", "main": "index.html", "title": "Iris", "resolution": "1920x1080" }
+{ "id": "io.github.alexnagel.iris", "version": "0.0.0", "type": "web", "main": "index.html", "title": "Iris", "resolution": "1920x1080" }

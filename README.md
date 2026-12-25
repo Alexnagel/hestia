@@ -22,7 +22,7 @@ It has to allow the origin `http://localhost:8080`, where Glasshouse serves laun
 The preview runs the real service against a pretend Plex, so it needs eshu next to this folder, or its path in `ESHU`.
 
 Arrows move, Enter opens, hold Enter for options, Esc is Back. `/control?mode=ok|empty|idle|norecent|down|revoked` changes what Plex does.
-For the tests, load `/check.js` and `/states.js` in the page, then run `await runChecks()` and `await runStates()`.
+`npm test` runs the checks in `dev/check.js` and `dev/states.js` in an installed Chrome. To run them by hand, load those files in the page, then run `await runChecks()` and `await runStates()`.
 
 ## Put it on the TV
 1. Optional: put your service's URL in `.service-address` (not committed) to build it in. Otherwise set it in the launcher's settings afterwards.
@@ -33,11 +33,21 @@ To go back, choose Glasshouse Home under Home > Launchers.
 
 ## Checks and versions
     npm ci
-    npm run check                      # TypeScript over the plain JavaScript, and equal version numbers
-    npm version patch|minor|major      # checks, updates every version number, commits and tags
-    git push --follow-tags
+    npm run check      # TypeScript over the plain JavaScript
+    npm test           # the browser checks
 
-TypeScript only checks the code; the TV runs the same files as in `launcher/`. The version follows [semantic versioning](https://semver.org): patch for fixes, minor for new features, and major when it needs a newer Glasshouse or a changed Plex service.
+TypeScript only checks the code; the TV runs the same files as in `launcher/`.
+
+[semVersie](https://github.com/RonaldPhilipsen/semVersie) works out the version from the pull request's title. Merging to `main` then tags it and publishes a release with `iris.zip`:
+
+| Title starts with | Version |
+| --- | --- |
+| `fix:`, `perf:`, `refactor:` | patch |
+| `feat:` | minor |
+| any type with `!`, such as `feat!:` | major: needs a newer Glasshouse or a changed Plex service |
+| `docs:`, `style:`, `test:`, `chore:`, `build:`, `ci:` | no release |
+
+The version is only kept in the tag. The files in `launcher/` say `0.0.0`, and `npm run package` fills in the latest tag.
 
 ## Notes
 - Sounds are generated in `launcher/sound.js`. The audio output closes after 8 seconds of silence and before any app opens, so it can't hold a decoder that live TV needs.

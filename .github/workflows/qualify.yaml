@@ -2,20 +2,26 @@ name: Qualify
 
 on:
   pull_request:
+    # edited: the title decides the version
+    types: [opened, reopened, synchronize, edited]
   push:
     branches:
       - main
-    tags:
-      - 'v*'
 
 permissions:
   contents: read
 
+# On main, one at a time, so that two releases never get the same version
+concurrency:
+  group: qualify-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
 
-  qualify:
-    name: Qualify
+  check:
+    name: Types and package
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -31,12 +37,95 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Check types and versions
+      - name: Check types
         run: npm run check
-
-      - name: Check that the tag matches the version
-        if: startsWith(github.ref, 'refs/tags/')
-        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
 
       - name: Build the package
         run: npm run package
+
+  browser:
+    name: Browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The Plex service that Iris talks to, and the pretend Plex behind it
+      - name: Checkout the Plex service
+        uses: actions/checkout@v7
+        with:
+          repository: Alexnagel/eshu
+          path: eshu
+          sparse-checkout: deployments/glasshouse-marquee
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Chrome is preinstalled on ubuntu runners
+      - name: Run the checks
+        run: npm test
+        env:
+          ESHU: ${{ github.workspace }}/eshu
+
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.semversie.outputs.release }}
+      tag: ${{ steps.semversie.outputs.tag }}
+      release-notes: ${{ steps.semversie.outputs.release-notes }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Calculate the version
+        id: semversie
+        uses: RonaldPhilipsen/semVersie@f8edaf7530aa059375b5044d98689743e7a97446 # v2.4.1
+
+      - name: Require a title that sets the version
+        if: github.event_name == 'pull_request' && steps.semversie.outputs.tag == ''
+        run: |
+          echo "::error::Start the pull request title with a type, such as fix:, feat: or chore:. See the README."
+          exit 1
+
+  release:
+    name: Release
+    needs: [check, browser, version]
+    if: github.event_name == 'push' && needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the package
+        run: VERSION="$TAG" scripts/package.sh
+
+      - name: Publish the release
+        run: gh release create "$TAG" dist/iris.zip --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ needs.version.outputs.release-notes }}
