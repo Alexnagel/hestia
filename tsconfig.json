@@ -1,0 +1,14 @@
+{
+  // The code that runs in the TV's browser. Plain JavaScript, checked but never compiled.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": []
+  },
+  "include": ["launcher/*.js", "types/*.d.ts", "dev/*.js"]
+}

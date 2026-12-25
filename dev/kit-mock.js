@@ -4,7 +4,8 @@
   var A = [['com.webos.app.discovery', 'Apps'], ['cdp-30', 'Plex'], ['com.apple.appletv', 'Apple TV'], ['youtube.leanback.v4', 'YouTube'], ['com.webos.app.multiviewsettings', 'Multi View'], ['com.webos.app.homeconnect', 'Home Hub'], ['com.webos.app.browser', 'Web Browser'], ['com.webos.app.mediadiscovery', 'Media Player'], ['nlziet', 'NLZIET'], ['videoland2021', 'Videoland'], ['sbs.eu.temp', 'KIJK'], ['org.webosbrew.hbchannel', 'Homebrew Channel'], ['com.tvweb.dashboard', 'Glasshouse'], ['com.tvweb.iptv', 'Glasshouse IPTV'], ['com.webos.app.voice', 'Voice']];
   var covered = [], home = [], log = window.kitLog = [];
   window.kit = { cover: function (v) { covered.forEach(function (f) { f(v); }); }, home: function () { home.forEach(function (f) { f(); }); }, store: store };
-  function later(cb) { var a = [].slice.call(arguments, 1); setTimeout(function () { cb.apply(null, a); }, 30); }
+  /** @param {Function} cb @param {...any} rest */
+  function later(cb, ...rest) { setTimeout(function () { cb.apply(null, rest); }, 30); }
   window.Glasshouse = {
     version: 8,
     catalogue: function (cb) { later(cb, null, { apps: A.map(function (a) { return { id: a[0], title: a[1], icon: '/icons/' + a[0] + '.png', hidden: false }; }), inputs: [{ id: 'i0', title: 'Live TV' }, { id: 'i1', title: 'PlayStation 5' }, { id: 'i2', title: 'HDMI 2' }, { id: 'i3', title: 'HDMI 3', unused: true }] }); },

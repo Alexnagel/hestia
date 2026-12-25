@@ -3,11 +3,18 @@
   var G = window.Glasshouse, PLEX = 'cdp-30', COLS = 6, HOLD = 550, REFRESH = 2 * 60e3;
   var FIRST = [PLEX, 'youtube.leanback.v4', 'com.tvweb.iptv', 'com.apple.appletv', 'nlziet', 'videoland2021', 'sbs.eu.temp'];
   var SKIP = { 'com.webos.app.voice': 1, 'com.webos.app.discovery': 1 };
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = function (/** @type {string} */ id) { return /** @type {HTMLElement} */ (document.getElementById(id)); };
   var stage = $('stage'), page = $('page'), info = $('info'), dots = $('dots'), menu = $('menu'), toast = $('toast');
-  var conf = { service: '', sounds: true, glass: 'full', autoplay: true }, saved = { order: null, hidden: [] };
-  var apps = [], hiddenApps = [], inputs = [], list = { state: 'loading', items: [], tv: [], films: [], at: 0 }, colours = {};
-  var rows = [], zone = 'row', r = 0, cols = {}, shelfAt = 0, shown = '', act = 0, menuItems = [], menuAt = 0, moving = false, detail = null;
+  var conf = { service: '', sounds: true, glass: 'full', autoplay: true }, saved = /** @type {{ order: string[] | null, hidden: string[] }} */ ({ order: null, hidden: [] });
+  /** @type {GlasshouseApp[]} */ var apps = [];
+  /** @type {GlasshouseApp[]} */ var hiddenApps = [];
+  /** @type {GlasshouseInput[]} */ var inputs = [];
+  /** @type {{ state: string, items: Title[], tv: Title[], films: Title[], at: number }} */
+  var list = { state: 'loading', items: [], tv: [], films: [], at: 0 };
+  var colours = {};
+  /** @type {[string, () => void][]} */ var menuItems = [];
+  /** @type {Title | null} */ var detail = null;
+  var rows = [], zone = 'row', r = 0, cols = {}, shelfAt = 0, shown = '', act = 0, menuAt = 0, moving = false;
   var covered = false, busy = false, rotate = 0, idleTimer = 0, toastTimer = 0;
 
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -51,9 +58,9 @@
   }
   function setList(state, items, tv, films) {
     tv = tv || []; films = films || [];
-    var was = shelfAt && list.items[shelfAt], same = state === list.state && JSON.stringify([items, tv, films]) === JSON.stringify([list.items, list.tv, list.films]);
+    var was = shelfAt ? list.items[shelfAt] : null, same = state === list.state && JSON.stringify([items, tv, films]) === JSON.stringify([list.items, list.tv, list.films]);
     list = { state: state, items: items, tv: tv, films: films, at: Date.now() };
-    if (!same) { shelfAt = Math.max(0, was ? items.findIndex(function (x) { return x.id === was.id; }) : 0); if (detail) detail = items.concat(tv, films).filter(function (x) { return x.id === detail.id; })[0] || detail; else if (zone === 'shelf' && !items.length) zone = 'row'; build(); }
+    if (!same) { shelfAt = Math.max(0, was ? items.map(function (x) { return x.id; }).indexOf(was.id) : 0); if (detail) { var id = detail.id; detail = items.concat(tv, films).filter(function (x) { return x.id === id; })[0] || detail; } else if (zone === 'shelf' && !items.length) zone = 'row'; build(); }
   }
   var NOTES = { empty: 'Nothing on the go. Start something in Plex and it shows up here.', error: 'Can’t reach the Plex service. Trying again every minute.', signin: 'The Plex service needs a new sign-in.' };
 
@@ -104,7 +111,7 @@
   // An icon's own edge colour fills its wide tile, so a square icon reads as one drawn wide.
   function tint(id, im, f) {
     if (!colours[id]) try {
-      var c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 16; x.drawImage(im, 0, 0, 16, 16);
+      var c = document.createElement('canvas'), x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d', { willReadFrequently: true })); c.width = c.height = 16; x.drawImage(im, 0, 0, 16, 16);
       var d = x.getImageData(0, 0, 16, 16).data, edge = [], glow = [0, 0, 0, 0.001];
       for (var i = 0; i < 256; i++) {
         var o = i * 4, a = d[o + 3] / 255, cx = i % 16, cy = i >> 4, k;
@@ -170,7 +177,7 @@
     return onPlex() ? list.items[shelfAt] : null;
   }
   function onPlex() { return row().key === 'dock' && focusId() === PLEX && list.items.length > 0; }
-  var layer = 0, swap = 0;
+  var layer = 0, swap = 0, free = 0;
   function shelf() {
     if (!rows.length || (r && !row().list)) { plan(); return; }
     var m = current(), id = m ? row().key + 'm' + m.id + (detail ? 'd' : '') : 'a' + focusId() + ((colours[focusId()] || {}).glow || '');
@@ -190,12 +197,12 @@
     var wash = 'radial-gradient(90% 120% at 72% 8%, ' + glow + ', rgba(0,0,0,0) 72%), linear-gradient(160deg, #1a1e29, #06070a)';
     var show = function (css, im) {
       if (shown.replace(/d$/, '') !== id.replace(/d$/, '')) return;
-      var b = document.querySelectorAll('.bg'); layer = 1 - layer;
+      var b = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.bg')); layer = 1 - layer;
       b[layer].style.background = css; b[layer].classList.add('on'); b[1 - layer].classList.remove('on');
-      var c = $('soft').getContext('2d'), old = b[1 - layer];
+      var c = /** @type {CanvasRenderingContext2D} */ (/** @type {HTMLCanvasElement} */ ($('soft')).getContext('2d')), old = b[1 - layer];
       if (im) c.drawImage(im, 0, 0, 64, 36);
       else { c.fillStyle = '#0c0e14'; c.fillRect(0, 0, 64, 36); var g = c.createRadialGradient(46, 3, 0, 46, 3, 48); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 36); }
-      clearTimeout(show.free); show.free = setTimeout(function () { if (!old.classList.contains('on')) old.style.background = ''; }, 900); // give the old picture's memory back
+      clearTimeout(free); free = setTimeout(function () { if (!old.classList.contains('on')) old.style.background = ''; }, 900); // give the old picture's memory back
     };
     if (!m || !m.art) return show(wash);
     var im = new Image();
@@ -216,7 +223,8 @@
       info.appendChild(a); marks();
     }
   }
-  function acts() { return [[detail.progress ? 'Resume' : 'Play', playIt]].concat([['Open Plex', function () { openApp(PLEX); }]]); }
+  /** @returns {[string, () => void][]} */
+  function acts() { return [[detail && detail.progress ? 'Resume' : 'Play', playIt], ['Open Plex', function () { openApp(PLEX); }]]; }
   function marks() { var b = info.querySelectorAll('.act'); for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', i === act); }
   function plan() {
     clearTimeout(rotate);
@@ -243,11 +251,12 @@
     }, 190);
   }
   function playIt() {
-    var m = detail;
+    var m = detail; if (!m) return;
+    var id = m.id, title = m.title;
     openApp(PLEX, function () {
-      fetch(url('/v1/play/' + m.id), { method: 'POST', headers: { 'X-Marquee': '1' } }).then(function (x) {
-        if (!x.ok) say('Plex is open, but “' + m.title + '” couldn’t be started from here.');
-      }).catch(function () { say('Plex is open, but “' + m.title + '” couldn’t be started from here.'); });
+      fetch(url('/v1/play/' + id), { method: 'POST', headers: { 'X-Marquee': '1' } }).then(function (x) {
+        if (!x.ok) say('Plex is open, but “' + title + '” couldn’t be started from here.');
+      }).catch(function () { say('Plex is open, but “' + title + '” couldn’t be started from here.'); });
     });
   }
   function say(t) { toast.textContent = t; Glass.apply(toast); toast.classList.add('open'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.classList.remove('open'); }, 6000); }
@@ -343,20 +352,23 @@
   });
 
   // ---- Pointer and wheel
+  /** @param {MouseEvent} e @param {string} what @returns {HTMLElement | null} */
+  function at(e, what) { return e.target instanceof Element ? e.target.closest(what) : null; }
   var px = -1, py = -1;
   document.addEventListener('mousemove', function (e) {
     if (px >= 0 && Math.abs(e.clientX - px) + Math.abs(e.clientY - py) < 4) return; px = e.clientX; py = e.clientY;
     wake(); if (busy || moving) return;
-    var t = e.target.closest && e.target.closest('.tile,.act,[data-menu]'); if (!t) return;
+    var t = at(e, '.tile,.act,[data-menu]'); if (!t) return;
     if (t.dataset.menu && zone === 'menu') return move(0, +t.dataset.menu - menuAt);
     if (t.dataset.act && detail) { if (+t.dataset.act !== act) { act = +t.dataset.act; marks(); Sound.move(300, 'small'); } return; }
-    if (t.dataset.r && !detail && zone !== 'menu' && (+t.dataset.r !== r || +t.dataset.c !== col() || zone !== 'row')) { zone = 'row'; r = +t.dataset.r; cols[row().key] = +t.dataset.c; draw(); Sound.move(x0(focused())); }
+    if (t.dataset.r && !detail && zone !== 'menu' && (+t.dataset.r !== r || Number(t.dataset.c) !== col() || zone !== 'row')) { zone = 'row'; r = +t.dataset.r; cols[row().key] = Number(t.dataset.c); draw(); Sound.move(x0(focused())); }
   });
-  document.addEventListener('click', function (e) { if (!busy && e.target.closest('.tile.on,.act,[data-menu]')) ok(); });
+  document.addEventListener('click', function (e) { if (!busy && at(e, '.tile.on,.act,[data-menu]')) ok(); });
   if (G.onWheel) G.onWheel(function (step, dir) { if (wake() || busy) return; dir === 'vertical' ? move(0, step) : move(step, 0); });
 
   // ---- Clock, settings and coming back
-  function tick() { $('time').textContent = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); clearTimeout(tick.t); if (!covered) tick.t = setTimeout(tick, 60000 - Date.now() % 60000 + 50); }
+  var minute = 0;
+  function tick() { $('time').textContent = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); clearTimeout(minute); if (!covered) minute = setTimeout(tick, 60000 - Date.now() % 60000 + 50); }
   function weather() { G.weather(function (err, w) { $('weather').textContent = !err && w && w.temp != null ? Math.round(w.temp) + '°' : ''; Glass.apply($('clock')); }); }
   var shiftAt = 0;
   setInterval(function () { if (covered) return; shiftAt = (shiftAt + 1) % 4; stage.style.translate = [0, 1, 1, 0][shiftAt] + 'px ' + [0, 0, 1, 1][shiftAt] + 'px'; }, 120000); // OLED care

@@ -3,7 +3,8 @@
 // The TV has few audio outputs and IPTV has failed on a busy one, so the output is let
 // go after a short silence, and always before an app opens.
 var Sound = (function () {
-  var ctx = null, on = true, timer = 0, last = 0;
+  /** @type {AudioContext | null} */ var ctx = null;
+  var on = true, timer = 0, last = 0;
   var made = 0;
   function output() {
     var C = window.AudioContext || window.webkitAudioContext;

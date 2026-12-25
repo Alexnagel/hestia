@@ -5,6 +5,7 @@ window.runChecks = async function () {
   const key = (t, k) => document.dispatchEvent(new KeyboardEvent(t, { keyCode: k, bubbles: true, cancelable: true }));
   const press = async (k, ms = 25) => { key('keydown', k); key('keyup', k); await wait(ms); };
   const ok = (name, v) => out.push((v ? 'ok   ' : 'FAIL ') + name + (v ? '' : ' ' + JSON.stringify(S())));
+  const one = (/** @type {string} */ q) => /** @type {HTMLElement} */ (document.querySelector(q));
   const [L, U, R, D, OK, BACK] = [37, 38, 39, 40, 13, 461];
   const tiles = () => document.querySelectorAll('.tile.on').length;
   kit.home(); await wait(50);
@@ -17,18 +18,18 @@ window.runChecks = async function () {
   await press(OK); ok('OK opens that title', S().detail === '100'); await press(BACK); ok('Back returns to the shelf', S().zone === 'shelf' && !S().detail);
   await press(BACK); await press(D); ok('Down reaches Continue Watching', S().row === 'plex');
   for (let i = 0; i < 9; i++) await press(R); await wait(1500);
-  const b = document.querySelector('.tile.on').getBoundingClientRect(); window.lastPoster = [b.left, b.top, b.right, b.bottom, innerWidth, innerHeight].map(Math.round); ok('the last card is fully on screen', S().col === 7 && b.right <= innerWidth && b.left >= 0 && b.bottom <= innerHeight + 1);
-  await press(D); ok('Down reaches Recently Added TV', S().row === 'tv' && document.querySelector('.tile.on .sub').textContent === '17 episodes');
-  await wait(400); ok('and names the row above the title', document.querySelector('#info .from').textContent === 'Recently Added TV');
-  await press(R); ok('a season says which', document.querySelector('.tile.on .sub').textContent.startsWith('Season 3'));
-  await press(D); ok('then Recently Added Films', S().row === 'films' && document.querySelector('.tile.on .sub').textContent === '2022');
-  for (let i = 0; i < 9; i++) await press(R); await wait(900); ok('every picture passed has loaded', S().col === 4 && [...document.querySelectorAll('.wide img')].every((i) => !i.dataset.src && i.naturalWidth));
-  await press(OK); await wait(250); ok('a new film offers Play', document.querySelector('.act').textContent === 'Play'); await press(BACK);
+  const b = one('.tile.on').getBoundingClientRect(); window.lastPoster = [b.left, b.top, b.right, b.bottom, innerWidth, innerHeight].map(Math.round); ok('the last card is fully on screen', S().col === 7 && b.right <= innerWidth && b.left >= 0 && b.bottom <= innerHeight + 1);
+  await press(D); ok('Down reaches Recently Added TV', S().row === 'tv' && one('.tile.on .sub').textContent === '17 episodes');
+  await wait(400); ok('and names the row above the title', one('#info .from').textContent === 'Recently Added TV');
+  await press(R); ok('a season says which', one('.tile.on .sub').textContent.startsWith('Season 3'));
+  await press(D); ok('then Recently Added Films', S().row === 'films' && one('.tile.on .sub').textContent === '2022');
+  for (let i = 0; i < 9; i++) await press(R); await wait(900); ok('every picture passed has loaded', S().col === 4 && [.../** @type {NodeListOf<HTMLImageElement>} */ (document.querySelectorAll('.wide img'))].every((i) => !i.dataset.src && i.naturalWidth));
+  await press(OK); await wait(250); ok('a new film offers Play', one('.act').textContent === 'Play'); await press(BACK);
   await press(BACK); ok('Back goes to the start', S().row === 'dock' && S().col === 0);
-  const gaps = [], k = document.querySelector('#plate').getBoundingClientRect().width / 1828;
+  const gaps = [], k = one('#plate').getBoundingClientRect().width / 1828;
   for (let i = 0; i < 6; i++) {
     await wait(700);
-    const p = document.querySelector('#plate').getBoundingClientRect(), t = document.querySelector('.tile.on').getBoundingClientRect();
+    const p = one('#plate').getBoundingClientRect(), t = one('.tile.on').getBoundingClientRect();
     gaps.push(Math.round(Math.min(t.left - p.left, p.right - t.right, t.top - p.top, p.bottom - t.bottom) / k));
     if (i < 5) await press(R);
   }

@@ -7,7 +7,7 @@ var Glass = (function () {
   function map(w, h, r, bezel) {
     var s = 0.5, W = Math.max(1, Math.round(w * s)), H = Math.max(1, Math.round(h * s)), c = document.createElement('canvas');
     c.width = W; c.height = H;
-    var x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data, hw = w / 2, hh = h / 2;
+    var x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), im = x.createImageData(W, H), d = im.data, hw = w / 2, hh = h / 2;
     for (var j = 0, o = 0; j < H; j++) for (var i = 0; i < W; i++, o += 4) {
       var px = (i + 0.5) / s - hw, py = (j + 0.5) / s - hh;
       var qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r), nx, ny, dist;
@@ -27,7 +27,7 @@ var Glass = (function () {
     f.appendChild(el('feImage', { href: map(w, h, r, Math.min(34, h / 2.4)), x: 0, y: 0, width: w, height: h, result: 'm', preserveAspectRatio: 'none' }));
     f.appendChild(el('feGaussianBlur', { 'in': 'SourceGraphic', stdDeviation: 5, result: 'b' }));
     f.appendChild(el('feDisplacementMap', { 'in': 'b', in2: 'm', scale: 96, xChannelSelector: 'R', yChannelSelector: 'G' }));
-    document.getElementById('lenses').appendChild(f);
+    /** @type {Element} */ (document.getElementById('lenses')).appendChild(f);
     return id;
   }
   function apply(e) {

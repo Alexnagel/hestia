@@ -5,7 +5,7 @@ window.runStates = async function () {
     await fetch('/control?mode=' + (mode === 'unreachable' ? 'ok' : mode));
     const f = document.createElement('iframe'); f.src = '/?glass=simple&n=' + Math.random() + (mode === 'unreachable' ? '&service=http://127.0.0.1:1' : ''); f.style.cssText = 'position:fixed;width:1920px;height:1080px;left:-4000px'; document.body.appendChild(f);
     await new Promise((r) => setTimeout(r, 1800));
-    const w = f.contentWindow, note = (f.contentDocument.querySelector('.note') || {}).textContent || '';
+    const w = /** @type {Window & typeof globalThis} */ (f.contentWindow), note = w.document.querySelector('.note')?.textContent || '';
     const k = (c) => w.document.dispatchEvent(new w.KeyboardEvent('keydown', { keyCode: c })); k(40); const row = w.Iris.state().row;
     // With nothing in the row, Down has to skip it.
     out.push((note.includes(want) && row === (mode === 'idle' ? 'tv' : want ? 'apps0' : 'plex') ? 'ok   ' : 'FAIL ') + mode + ': "' + note + '" down goes to ' + row);
