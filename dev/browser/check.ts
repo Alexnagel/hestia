@@ -70,8 +70,8 @@ function checkStandby(): void {
 /** Last, because the app stays gone until the page is loaded again. */
 async function checkDeleting(): Promise<void> {
   const menuItems = () => [...document.querySelectorAll('#menu [data-menu]')].map((item) => item.textContent);
-  const shows = (id: string) =>
-    [...document.querySelectorAll('.app img')].some((icon) => icon.matches(`[src*="${id}"]`));
+  const isOnScreen = () =>
+    [...document.querySelectorAll('.app .name')].some((name) => name.textContent === 'Videoland');
   const openDelete = async () => {
     await hold(OK);
     await pressTimes(menuItems().length - 1, DOWN);
@@ -103,10 +103,7 @@ async function checkDeleting(): Promise<void> {
   await openDelete();
   await press(DOWN);
   await press(OK, 200);
-  check(
-    'says so when the TV refuses',
-    textOf('#toast').includes('couldn’t be deleted') && shows('videoland2021'),
-  );
+  check('says so when the TV refuses', textOf('#toast').includes('couldn’t be deleted') && isOnScreen());
 
   kit.refuseToDelete = false;
   kitLog.length = 0;
@@ -119,7 +116,7 @@ async function checkDeleting(): Promise<void> {
   );
   check(
     'and from the screen, with focus on the next',
-    !shows('videoland2021') && state().col === 5 && focusedTiles() === 1,
+    !isOnScreen() && state().col === 5 && focusedTiles() === 1,
   );
 }
 
