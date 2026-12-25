@@ -1,0 +1,66 @@
+// Builds dist/iris.zip, to upload in Glasshouse.
+// The version comes from $VERSION, or else from the latest version tag.
+// If .service-address exists, its URL becomes the default Plex service address in the zip.
+import { execFileSync } from 'node:child_process';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { bundle } from './build.ts';
+
+interface LauncherManifest {
+  version: string;
+  settings: { key: string; default: unknown }[];
+}
+
+const root = new URL('../', import.meta.url);
+const dist = new URL('dist/', root);
+const staging = new URL('iris/', dist);
+
+const version = findVersion();
+await rm(dist, { recursive: true, force: true });
+await mkdir(staging, { recursive: true });
+await cp(new URL('launcher/', root), staging, { recursive: true });
+await writeFile(new URL('iris.js', staging), await bundle(new URL('src/main.ts', root)));
+
+await editJson<{ version: string }>('appinfo.json', (info) => {
+  info.version = version;
+});
+const serviceAddress = await readServiceAddress();
+await editJson<LauncherManifest>('launcher.json', (manifest) => {
+  manifest.version = version;
+  const service = manifest.settings.find((setting) => setting.key === 'service');
+  if (serviceAddress && service) service.default = serviceAddress;
+});
+
+execFileSync('zip', ['-qrX', '../iris.zip', '.', '-x', '.*', '*/.*'], { cwd: staging, stdio: 'inherit' });
+await rm(staging, { recursive: true });
+execFileSync('unzip', ['-l', 'iris.zip'], { cwd: dist, stdio: 'inherit' });
+console.log(`Iris ${version}`);
+
+function findVersion(): string {
+  const found = (process.env.VERSION || latestTag()).replace(/^v/, '');
+  if (!/^\d+\.\d+\.\d+$/.test(found)) throw new Error(`not a MAJOR.MINOR.PATCH version: ${found}`);
+  return found;
+}
+
+function latestTag(): string {
+  try {
+    const args = ['describe', '--tags', '--abbrev=0', '--match', 'v*'];
+    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' }).trim();
+  } catch {
+    return '0.0.0'; // a copy without tags
+  }
+}
+
+async function readServiceAddress(): Promise<string> {
+  try {
+    return (await readFile(new URL('.service-address', root), 'utf8')).trim();
+  } catch {
+    return '';
+  }
+}
+
+async function editJson<Content>(name: string, edit: (content: Content) => void): Promise<void> {
+  const file = new URL(name, staging);
+  const content = JSON.parse(await readFile(file, 'utf8')) as Content;
+  edit(content);
+  await writeFile(file, JSON.stringify(content, null, 2));
+}

@@ -19,7 +19,7 @@ concurrency:
 jobs:
 
   check:
-    name: Types and package
+    name: Types, format and package
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -37,7 +37,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Check types
+      - name: Check types and format
         run: npm run check
 
       - name: Build the package
@@ -121,8 +121,16 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install
+        run: npm ci
+
       - name: Build the package
-        run: VERSION="$TAG" scripts/package.sh
+        run: VERSION="$TAG" npm run package
 
       - name: Publish the release
         run: gh release create "$TAG" dist/iris.zip --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES"
