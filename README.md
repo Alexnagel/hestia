@@ -1,11 +1,11 @@
-# Iris
+# Hestia
 
 An Apple TV-style home screen for LG webOS TVs running [Glasshouse](https://github.com/rorygallagher2024/glasshouse): a glass app dock, full-screen artwork, focus sounds, and Plex's Continue Watching and recently added titles.
 
-Iris is written in TypeScript without a framework, because memory on a TV is tight. Packaging turns it into one plain JavaScript file, and that is all the TV runs.
+Hestia is written in TypeScript without a framework, because memory on a TV is tight. Packaging turns it into one plain JavaScript file, and that is all the TV runs.
 
 ## The Plex service
-Iris never holds a Plex token. It reads its titles from a small service on your network that does: [glasshouse-marquee in eshu](https://github.com/Alexnagel/eshu/tree/main/deployments/glasshouse-marquee), a single Node file. Without it, the dock, apps and inputs still work. The service answers:
+Hestia never holds a Plex token. It reads its titles from a small service on your network that does: [glasshouse-marquee in eshu](https://github.com/Alexnagel/eshu/tree/main/deployments/glasshouse-marquee), a single Node file. Without it, the dock, apps and inputs still work. The service answers:
 
 | Request | Answer |
 |---|---|
@@ -30,8 +30,8 @@ Arrows move, Enter opens, hold Enter for options, Esc is Back. `/control?mode=ok
 
 | Files | What they do |
 |---|---|
-| `main.ts`, `settings.ts`, `glasshouse.ts` | Start Iris, and connect it to Glasshouse |
-| `state.ts` | Everything that changes while Iris runs, such as what has focus |
+| `main.ts`, `settings.ts`, `glasshouse.ts` | Start Hestia, and connect it to Glasshouse |
+| `state.ts` | Everything that changes while Hestia runs, such as what has focus |
 | `apps.ts`, `titles.ts` | Load what is on the TV and in Plex |
 | `page.ts`, `tiles.ts`, `view.ts` | Build the rows, and move them to follow focus |
 | `shelf.ts`, `detail.ts`, `backdrop.ts` | The full-screen artwork and a title's page |
@@ -45,12 +45,12 @@ Arrows move, Enter opens, hold Enter for options, Esc is Back. `/control?mode=ok
 
 ## Put it on the TV
 ### With updates
-Every release also publishes a `catalog.json`. Give Glasshouse its address once, and Iris appears under Home > Community as **Hestia**, with an Update button for each new version. The Iris listed there is a different launcher, by someone else.
+Every release also publishes a `catalog.json`. Give Glasshouse its address once, and Hestia appears under Home > Community, with an Update button for each new version.
 
 1. On the TV, add this to `/var/lib/tvweb/config.json` and restart Glasshouse:
 
    ```json
-   "community": { "catalogs": ["https://github.com/Alexnagel/iris/releases/latest/download/catalog.json"] }
+   "community": { "catalogs": ["https://github.com/Alexnagel/hestia/releases/latest/download/catalog.json"] }
    ```
 
 2. Install Hestia under Home > Community, and choose it.
@@ -59,7 +59,7 @@ Every release also publishes a `catalog.json`. Give Glasshouse its address once,
 ### From a file
 1. Optional: put your service's URL in `.service-address` (not committed) to build it in. Otherwise set it in the launcher's settings afterwards.
 2. Run `npm run package`.
-3. In the Glasshouse dashboard, turn on installing from a file and upload `dist/iris.zip` under Home > Launchers.
+3. In the Glasshouse dashboard, turn on installing from a file and upload `dist/hestia.zip` under Home > Launchers.
 
 To go back, choose Glasshouse Home under Home > Launchers.
 
@@ -69,7 +69,7 @@ To go back, choose Glasshouse Home under Home > Launchers.
     npm run format     # fixes the formatting
     npm test           # the browser checks
 
-[semVersie](https://github.com/RonaldPhilipsen/semVersie) works out the version from the pull request's title. Merging to `main` then tags it and publishes a release with `iris.zip` and `catalog.json`:
+[semVersie](https://github.com/RonaldPhilipsen/semVersie) works out the version from the pull request's title. Merging to `main` then tags it and publishes a release with `hestia.zip` and `catalog.json`:
 
 | Title starts with | Version |
 | --- | --- |

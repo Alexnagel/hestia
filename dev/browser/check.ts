@@ -9,7 +9,7 @@ declare global {
 }
 
 const { kit, kitLog } = window;
-const state = () => window.Iris.state();
+const state = () => window.Hestia.state();
 let results: string[] = [];
 
 function check(name: string, passed: boolean): void {
@@ -130,7 +130,7 @@ async function checkAppsAndInputs(): Promise<void> {
   check('stops at the bottom', state().row === 'inputs');
 }
 
-/** The first thing Iris asked Glasshouse for since the log was emptied. */
+/** The first thing Hestia asked Glasshouse for since the log was emptied. */
 const firstRequest = () => JSON.stringify(kitLog[0]);
 
 async function checkOpening(): Promise<void> {

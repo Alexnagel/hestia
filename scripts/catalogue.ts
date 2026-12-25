@@ -3,12 +3,9 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
-const REPOSITORY = 'https://github.com/Alexnagel/iris';
+const REPOSITORY = 'https://github.com/Alexnagel/hestia';
 
-/**
- * Glasshouse's own catalogue has another launcher called Iris, and it hides any other with
- * the same id. Keep this id: a TV stores the launcher's settings and app order under it.
- */
+/** Never change this id: a TV stores the launcher's settings and app order under it. */
 const ID = 'hestia';
 const NAME = { en: 'Hestia' };
 
@@ -29,7 +26,7 @@ export async function describeRelease(version: string, zip: URL, manifest: Manif
     license: 'MIT', // Glasshouse skips entries without a licence
     version,
     sourceUrl: REPOSITORY,
-    downloadUrl: `${REPOSITORY}/releases/download/v${version}/iris.zip`,
+    downloadUrl: `${REPOSITORY}/releases/download/v${version}/hestia.zip`,
     sha256: createHash('sha256').update(contents).digest('hex'),
     size: contents.length,
     requires: manifest.requires,

@@ -53,7 +53,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # The Plex service that Iris talks to, and the pretend Plex behind it
+      # The Plex service that Hestia talks to, and the pretend Plex behind it
       - name: Checkout the Plex service
         uses: actions/checkout@v7
         with:
@@ -133,7 +133,7 @@ jobs:
         run: VERSION="$TAG" npm run package
 
       - name: Publish the release
-        run: gh release create "$TAG" dist/iris.zip dist/catalog.json --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES"
+        run: gh release create "$TAG" dist/hestia.zip dist/catalog.json --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES"
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ needs.version.outputs.release-notes }}

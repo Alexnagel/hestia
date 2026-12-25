@@ -5,7 +5,7 @@ type LogEntry = ['open', kind: string, id: string, soundOpen: boolean] | ['set',
 
 declare global {
   interface Window {
-    /** Does what the TV would do, and shows what Iris stored. */
+    /** Does what the TV would do, and shows what Hestia stored. */
     kit: { cover(covered: boolean): void; home(): void; store: StoredValues };
     kitLog: LogEntry[];
   }
@@ -64,7 +64,7 @@ const glasshouse: Glasshouse = {
     later(() => callback(null, { apps, inputs: INPUTS }));
   },
   open(kind, id, callback) {
-    window.kitLog.push(['open', kind, id, window.Iris.state().soundOpen]);
+    window.kitLog.push(['open', kind, id, window.Hestia.state().soundOpen]);
     later(() => callback(options.get('open') === 'fail' ? new Error('no') : null));
   },
   weather(callback) {

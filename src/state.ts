@@ -1,4 +1,4 @@
-// Everything that changes while Iris runs and that more than one module needs.
+// Everything that changes while Hestia runs and that more than one module needs.
 import { PLEX_APP } from './glasshouse';
 import type { App, Input, Title } from './types';
 

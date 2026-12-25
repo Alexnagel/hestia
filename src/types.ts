@@ -1,4 +1,4 @@
-// The parts of window.Glasshouse (version 8) that Iris uses, and what the Plex service sends.
+// The parts of window.Glasshouse (version 8) that Hestia uses, and what the Plex service sends.
 
 export type Done = (error?: Error | null) => void;
 
@@ -21,7 +21,7 @@ export interface Weather {
   unit?: string;
 }
 
-/** What Glasshouse keeps for Iris: its settings, and the order and hidden apps that Iris saves. */
+/** What Glasshouse keeps for Hestia: its settings, and the order and hidden apps that Hestia saves. */
 export interface StoredValues {
   service?: string;
   sounds?: boolean;
@@ -93,7 +93,7 @@ export interface TitlesResponse {
 }
 
 /** What the browser checks read. */
-export interface IrisSnapshot {
+export interface HestiaSnapshot {
   zone: string;
   row: string | null;
   col: number | null;
@@ -109,6 +109,6 @@ export interface IrisSnapshot {
 declare global {
   interface Window {
     Glasshouse: Glasshouse;
-    Iris: { state(): IrisSnapshot };
+    Hestia: { state(): HestiaSnapshot };
   }
 }

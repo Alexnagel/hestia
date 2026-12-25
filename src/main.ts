@@ -1,4 +1,4 @@
-// Starts Iris and reacts to what Glasshouse reports.
+// Starts Hestia and reacts to what Glasshouse reports.
 import { loadApps, restoreSavedApps } from './apps';
 import { updateClock, updateWeather } from './clock';
 import { fitStageToWindow, stage } from './dom';
@@ -99,7 +99,7 @@ function start(): void {
 }
 
 // For the browser checks
-window.Iris = {
+window.Hestia = {
   state: () => ({
     zone: state.zone,
     row: currentRow()?.key ?? null,

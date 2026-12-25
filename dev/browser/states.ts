@@ -38,7 +38,7 @@ async function checkStart({ mode, message, rowBelow }: StartState): Promise<stri
   const launcher = frame.contentWindow!;
   const shown = launcher.document.querySelector('.note')?.textContent ?? '';
   sendKey('keydown', DOWN, launcher);
-  const row = launcher.Iris.state().row;
+  const row = launcher.Hestia.state().row;
   frame.remove();
 
   const passed = shown.includes(message) && row === rowBelow;
