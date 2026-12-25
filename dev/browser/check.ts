@@ -39,6 +39,7 @@ window.runChecks = async () => {
   await checkPlaying();
   await checkFastRepeat();
   checkStandby();
+  await checkDeleting();
   return results;
 };
 
@@ -64,6 +65,62 @@ function checkStandby(): void {
   Date.now = realNow;
   check('is bright after the TV slept without saying so', !isDim());
   kit.beat(false);
+}
+
+/** Last, because the app stays gone until the page is loaded again. */
+async function checkDeleting(): Promise<void> {
+  const menuItems = () => [...document.querySelectorAll('#menu [data-menu]')].map((item) => item.textContent);
+  const shows = (id: string) =>
+    [...document.querySelectorAll('.app img')].some((icon) => icon.matches(`[src*="${id}"]`));
+  const openDelete = async () => {
+    await hold(OK);
+    await pressTimes(menuItems().length - 1, DOWN);
+    await press(OK);
+  };
+  kit.home();
+  await wait(30);
+  kitLog.length = 0;
+
+  while (state().focus !== 'com.tvweb.iptv' && state().col !== 5) await press(RIGHT);
+  await hold(OK);
+  check(
+    'Glasshouse’s own app cannot be deleted',
+    state().focus === 'com.tvweb.iptv' && !menuItems().includes('Delete'),
+  );
+  await press(BACK);
+
+  while (state().col !== 5) await press(RIGHT);
+  check('the last app in the dock has focus', state().focus === 'videoland2021');
+  await openDelete();
+  check(
+    'Delete asks first, with Cancel selected',
+    state().zone === 'menu' && textOf('#menu .on') === 'Cancel',
+  );
+  await press(OK, 100);
+  check('Cancel deletes nothing', state().zone === 'row' && kitLog.length === 0);
+
+  kit.refuseToDelete = true;
+  await openDelete();
+  await press(DOWN);
+  await press(OK, 200);
+  check(
+    'says so when the TV refuses',
+    textOf('#toast').includes('couldn’t be deleted') && shows('videoland2021'),
+  );
+
+  kit.refuseToDelete = false;
+  kitLog.length = 0;
+  await openDelete();
+  await press(DOWN);
+  await press(OK, 200);
+  check(
+    'Delete removes the app from the TV',
+    kitLog.length === 1 && kitLog[0].join() === 'delete,videoland2021',
+  );
+  check(
+    'and from the screen, with focus on the next',
+    !shows('videoland2021') && state().col === 5 && focusedTiles() === 1,
+  );
 }
 
 async function checkDockAndShelf(): Promise<void> {
