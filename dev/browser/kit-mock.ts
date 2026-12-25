@@ -1,12 +1,21 @@
 // Stands in for the script Glasshouse adds on the TV.
 import type { GlassStyle, Glasshouse, Heartbeat, StoredValues } from '../../src/types';
 
-type LogEntry = ['open', kind: string, id: string, soundOpen: boolean] | ['set', key: string, value: string];
+type LogEntry =
+  | ['open', kind: string, id: string, soundOpen: boolean]
+  | ['set', key: string, value: string]
+  | ['delete', id: string];
 
 declare global {
   interface Window {
     /** Does what the TV would do, and shows what Hestia stored. */
-    kit: { cover(covered: boolean): void; beat(screenOff: boolean): void; home(): void; store: StoredValues };
+    kit: {
+      cover(covered: boolean): void;
+      beat(screenOff: boolean): void;
+      refuseToDelete: boolean;
+      home(): void;
+      store: StoredValues;
+    };
     kitLog: LogEntry[];
   }
 }
@@ -51,7 +60,23 @@ window.kit = {
   cover: (covered) => coveredListeners.forEach((listener) => listener(covered)),
   beat: (screenOff) => beatListeners.forEach((listener) => listener({ screenOff })),
   home: () => homeListeners.forEach((listener) => listener()),
+  refuseToDelete: false,
   store,
+};
+
+/** The dashboard's uninstall, which has no call in window.Glasshouse. */
+const realFetch = window.fetch;
+window.fetch = async (input, init) => {
+  if (input !== '/api/apps/uninstall') return realFetch(input, init);
+  const { id } = JSON.parse(String(init?.body));
+  window.kitLog.push(['delete', id]);
+  await new Promise<void>((resolve) => later(resolve));
+  if (window.kit.refuseToDelete) return Response.json({ ok: false, error: 'no' }, { status: 400 });
+  APPS.splice(
+    APPS.findIndex(([appId]) => appId === id),
+    1,
+  );
+  return Response.json({ ok: true, id });
 };
 
 /** The TV never answers at once either. */

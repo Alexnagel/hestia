@@ -1,7 +1,7 @@
 // Builds the rows of the home screen: dock, Plex titles, the other apps, and inputs.
-import { byId, create, createDiv } from './dom';
+import { byId, clamp, create, createDiv } from './dom';
 import { applyGlass } from './glass';
-import { currentRow, focusedId, state } from './state';
+import { columnOf, currentRow, focusedId, state } from './state';
 import type { Row, RowContent, TitlesStatus } from './state';
 import { createPlaceholderTile, createTiles } from './tiles';
 import type { Title } from './types';
@@ -142,5 +142,6 @@ function restoreFocus(rowKey: string, itemId: string | null): void {
   state.rowIndex = Math.max(0, index);
   const row = state.rows[state.rowIndex];
   const column = row.items.findIndex((item) => item.id === itemId);
-  if (column >= 0) state.columns[row.key] = column;
+  // Without the item, stay in the same place, or on the last one if the row became shorter
+  state.columns[row.key] = column >= 0 ? column : clamp(columnOf(row), 0, row.items.length - 1);
 }
