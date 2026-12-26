@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const REPOSITORY = 'https://github.com/Alexnagel/hestia';
+const FILES = 'https://raw.githubusercontent.com/Alexnagel/hestia';
 
 /** Never change this id: a TV stores the launcher's settings and app order under it. */
 const ID = 'hestia';
@@ -26,6 +27,7 @@ export async function describeRelease(version: string, zip: URL, manifest: Manif
     license: 'MIT', // Glasshouse skips entries without a licence
     version,
     sourceUrl: REPOSITORY,
+    previewUrl: `${FILES}/v${version}/preview.jpg`,
     downloadUrl: `${REPOSITORY}/releases/download/v${version}/hestia.zip`,
     sha256: createHash('sha256').update(contents).digest('hex'),
     size: contents.length,
