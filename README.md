@@ -1,5 +1,7 @@
 # Hestia
 
+![Hestia with Plex in focus: a film's artwork fills the screen above a glass dock with apps](preview.jpg)
+
 An Apple TV-style home screen for LG webOS TVs running [Glasshouse](https://github.com/rorygallagher2024/glasshouse): a glass app dock, full-screen artwork, focus sounds, and Plex's Continue Watching and recently added titles.
 
 Hestia is written in TypeScript without a framework, because memory on a TV is tight. Packaging turns it into one plain JavaScript file, and that is all the TV runs.
